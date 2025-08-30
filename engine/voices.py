@@ -1,3 +1,10 @@
+"""Simple generative voices and a lightweight voice manager.
+
+This module defines a few primitive synth voices used by the engine along with
+the :class:`Voices` collection which keeps track of running voices.  The voices
+are intentionally minimal and rely on the `pyo` objects they wrap for audio
+processing.
+"""
 
 from random import uniform
 from pyo import Sine, SineLoop, Sig, Randi, Choice, Metro, TrigEnv, HannTable, midiToHz
@@ -56,8 +63,36 @@ class Bubbles:
 
 
 class Voices:
-    """Placeholder voice collection."""
+    """Manage a collection of active voice objects.
+
+    Voices added via :meth:`add` are started immediately (calling their
+    ``out`` method) and tracked internally.  They can later be removed
+    individually or all at once with :meth:`stop_all`.
+    """
 
     def __init__(self) -> None:
-        self.active = []
+        self.active: list = []
+
+    def add(self, voice):
+        """Add *voice* to the active list and start it."""
+        self.active.append(voice)
+        if hasattr(voice, "out"):
+            voice.out()
+        return voice
+
+    def remove(self, voice):
+        """Stop and remove *voice* if it is active."""
+        if voice in self.active:
+            obj = getattr(voice, "osc", voice)
+            if hasattr(obj, "stop"):
+                obj.stop()
+            self.active.remove(voice)
+
+    def stop_all(self):
+        """Stop and remove all active voices."""
+        for v in list(self.active):
+            obj = getattr(v, "osc", v)
+            if hasattr(obj, "stop"):
+                obj.stop()
+        self.active.clear()
 
