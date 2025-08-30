@@ -35,10 +35,18 @@ Run the program with `python main.py` and the flags below:
 
 | Argument        | Description |
 |-----------------|-------------|
+
+| `--seed <int>`  | Seed for the pseudo‑random generators so that runs are reproducible. |
+| `--minutes <n>` | Length of the loop to play or export. Defaults to an endless loop when omitted. |
+| `--export <f>`  | Path to a WAV file. When supplied the loop is rendered to disk instead of (or in addition to) live playback. |
+| `--preset <id>` | Choose one of the built‑in sound presets. |
+| `--depth <n>`   | Structural depth of the generative algorithm; higher numbers yield more complexity. |
+
 | `--duration <s>` | Playback duration in seconds. |
 | `--export <f>`  | Path to a WAV file to record the mix. |
 | `--preset <id>` | Choose one of the built-in sound presets. |
 | `--depth <n>`   | Starting filter depth (0-1). |
+
 
 ## Runtime hotkeys
 
@@ -46,6 +54,15 @@ During interactive playback the following keys can be pressed in the terminal:
 
 | Keys | Action |
 |------|--------|
+
+| `1` / `2` | Decrease / increase the random seed. |
+| `3` / `4` | Cycle to the previous / next preset. |
+| `5` / `6` | Decrease / increase the generative depth. |
+| `q`       | Quit playback and exit. |
+
+*Planned:* future releases may expose depth control on `7` / `8` for even more
+responsive experimentation.
+
 | `1` / `2` | Decrease / increase bubble intensity. |
 | `3` / `4` | Decrease / increase thump interval. |
 | `5` / `6` | Decrease / increase reverb wetness. |
@@ -53,11 +70,21 @@ During interactive playback the following keys can be pressed in the terminal:
 | `q`       | Quit playback and exit. |
 
 
+
 ## Examples
 
 Start an interactive session using the default settings:
 
 ```bash
+
+python main.py
+```
+
+Export a four‑minute loop to `loop.wav` using a fixed seed and preset:
+
+```bash
+python main.py --minutes 4 --export loop.wav --preset ambient --seed 1234
+
 python main.py --duration 10
 ```
 
@@ -65,10 +92,27 @@ Export a four-minute loop to `loop.wav` using a preset:
 
 ```bash
 python main.py --duration 240 --export loop.wav --preset notte_profonda
+
 ```
 
 Both examples assume the virtual environment is already activated.
 
+
+
+## Atoms UI Prototype
+
+This repository also contains an experimental Qt/QML interface inspired by the
+"Atoms" synthesizer mock‑up. The minimal prototype uses PySide6 and can be
+launched with:
+
+```bash
+python main.py
+```
+
+The UI exposes custom QML components located under `qml/components` such as
+`Knob`, `ArcSlider`, `XYPad`, and `TogglePill`. `Theme.qml` centralizes the
+color palette and typography. Assets like icons and the Inter variable font are
+stored in the `assets` directory.
 
 # Sound Generative Code
 
