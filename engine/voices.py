@@ -1,3 +1,4 @@
+
 from random import uniform
 from pyo import Sine, SineLoop, Sig, Randi, Choice, Metro, TrigEnv, HannTable, midiToHz
 
@@ -50,3 +51,13 @@ class Bubbles:
     def out(self):
         self.osc.out()
         return self
+
+"""Voice management."""
+
+
+class Voices:
+    """Placeholder voice collection."""
+
+    def __init__(self) -> None:
+        self.active = []
+

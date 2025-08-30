@@ -1,3 +1,4 @@
+
 from pyo import Biquadx, Sine, Sig
 
 
@@ -13,3 +14,13 @@ class FilterFX:
     def out(self):
         self.filter.out()
         return self
+
+"""Effects chain module."""
+
+
+class FX:
+    """Placeholder effects chain."""
+
+    def __init__(self) -> None:
+        self.chain = []
+
