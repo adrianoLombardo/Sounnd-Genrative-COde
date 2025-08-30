@@ -1,77 +1,7 @@
-
 #!/usr/bin/env python3
-"""Simple CLI to demonstrate preset-based sound configuration."""
+"""Minimal generative soundscape with preset support."""
 
 from __future__ import annotations
-
-import argparse
-from copy import deepcopy
-from typing import Any, Dict
-
-# Default parameters for the synthesizer
-DEFAULT_PARAMS: Dict[str, Any] = {
-    "depth": 1.0,
-    "voices": {"count": 1},
-    "effects": {"reverb": 0.2, "delay": 0.1},
-}
-
-# Preset configurations that can override defaults
-PRESETS: Dict[str, Dict[str, Any]] = {
-    "notte_profonda": {
-        "depth": 0.7,
-        "voices": {"count": 2},
-        "effects": {"reverb": 0.9, "delay": 0.1},
-    },
-    "corrente_fredda": {
-        "depth": 0.3,
-        "voices": {"count": 1},
-        "effects": {"reverb": 0.4, "delay": 0.2},
-    },
-    "caverna": {
-        "depth": 0.9,
-        "voices": {"count": 3},
-        "effects": {"reverb": 0.8, "delay": 0.4},
-    },
-}
-
-
-def deep_merge(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
-    """Recursively merge two dictionaries."""
-    result = deepcopy(base)
-    for key, value in override.items():
-        if isinstance(value, dict) and isinstance(result.get(key), dict):
-            result[key] = deep_merge(result[key], value)
-        else:
-            result[key] = value
-    return result
-
-
-def init_voices(config: Dict[str, Any]) -> None:
-    """Stub voice initialisation."""
-    count = config["voices"]["count"]
-    print(f"Initialising {count} voice{'s' if count != 1 else ''}.")
-
-
-def init_effects(config: Dict[str, Any]) -> None:
-    """Stub effects initialisation."""
-    eff = config["effects"]
-    print(
-        f"Applying effects: reverb={eff['reverb']} delay={eff['delay']} depth={config['depth']}"
-    )
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--preset",
-        choices=sorted(PRESETS.keys()),
-        help="Apply a named preset before processing",
-    )
-    parser.add_argument(
-        "--depth",
-        type=float,
-        help="Override depth parameter after preset/default merging",
-
 
 import argparse
 import time
@@ -84,11 +14,11 @@ try:  # Optional; playback is skipped if sounddevice is unavailable.
 except Exception:  # pragma: no cover - dependency may be missing
     sd = None
 
+from config import PRESETS, Settings, apply_preset
 from ui.controls import Controls
 
 
-def generate_block(ctrl: Controls, block_size: int, sample_rate: int,
-                    state: dict) -> np.ndarray:
+def generate_block(ctrl: Controls, block_size: int, sample_rate: int, state: dict) -> np.ndarray:
     """Generate a block of audio based on the current control values."""
     t0 = state.get("t", 0.0)
     t = t0 + np.arange(block_size) / sample_rate
@@ -103,7 +33,7 @@ def generate_block(ctrl: Controls, block_size: int, sample_rate: int,
 
     block = bubble + thump
 
-    # Simple low-pass filter
+    # Simple low-pass filter controlled by ``filter_depth``
     alpha = 1.0 - ctrl.filter_depth
     last = state.get("lp_last", 0.0)
     for i in range(block_size):
@@ -131,16 +61,26 @@ def generate_block(ctrl: Controls, block_size: int, sample_rate: int,
 def main() -> None:
     parser = argparse.ArgumentParser(description="Simple generative sound demo")
     parser.add_argument("--duration", type=float, default=5.0, help="Playback duration in seconds")
-    parser.add_argument(
-        "--export", type=str, default=None, metavar="PATH", help="Export mixed output to WAV file"
-    )
+    parser.add_argument("--export", type=str, default=None, metavar="PATH", help="Export mixed output to WAV file")
+    parser.add_argument("--preset", choices=sorted(PRESETS.keys()), help="Select initial mood preset")
+    parser.add_argument("--depth", type=float, help="Override starting filter depth (0-1)")
     args = parser.parse_args()
+
+    settings = Settings(export=args.export, preset=args.preset)
+    settings = apply_preset(settings, args.preset)
+    if args.depth is not None:
+        settings.depth = max(0.0, min(1.0, args.depth))
 
     sample_rate = 44100
     block_size = 1024
     blocks = int(args.duration * sample_rate / block_size)
 
-    ctrl = Controls()
+    ctrl = Controls(
+        bubble_density=settings.bubble_density,
+        thump_interval=settings.thump_interval,
+        reverb_wetness=settings.reverb_wetness,
+        filter_depth=settings.depth,
+    )
     state: dict = {}
     recorded: List[np.ndarray] = []
 
@@ -181,58 +121,6 @@ def main() -> None:
                 wf.setsampwidth(2)
                 wf.setframerate(sample_rate)
                 wf.writeframes(pcm.tobytes())
-
-"""Entry point for the sound generation application."""
-
-import argparse
-from config import Settings
-from engine import Engine
-from ui import UI
-
-
-def parse_args() -> argparse.Namespace:
-    """Parse command line arguments."""
-    defaults = Settings()
-    parser = argparse.ArgumentParser(description="Sound generation engine")
-    parser.add_argument("--seed", type=int, default=defaults.seed, help="Random seed")
-    parser.add_argument(
-        "--minutes", type=int, default=defaults.minutes, help="Duration in minutes"
-    )
-    parser.add_argument(
-        "--export", action="store_true", default=defaults.export, help="Export audio"
-    )
-    parser.add_argument(
-        "--preset", type=str, default=defaults.preset, help="Preset name"
-
-    )
-    return parser.parse_args()
-
-
-def main() -> None:
-    args = parse_args()
-
-
-    params = deepcopy(DEFAULT_PARAMS)
-    if args.preset:
-        params = deep_merge(params, PRESETS[args.preset])
-
-    if args.depth is not None:
-        params["depth"] = args.depth
-
-    init_voices(params)
-    init_effects(params)
-
-    settings = Settings(
-        seed=args.seed,
-        minutes=args.minutes,
-        export=args.export,
-        preset=args.preset,
-    )
-
-    engine = Engine(settings)
-    ui = UI(engine)
-    ui.run()
-
 
 
 if __name__ == "__main__":

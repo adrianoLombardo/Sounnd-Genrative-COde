@@ -1,4 +1,3 @@
-
 import sys
 import select
 import termios
@@ -8,23 +7,30 @@ import tty
 class Controls:
     """Handle keyboard controls for interactive parameter tweaking.
 
-    The class puts the terminal into cbreak mode so that key presses can
-    be read without waiting for a newline. ``poll`` should be called
-    regularly from the audio generation loop. When the user presses ``q``
-    the ``quit`` attribute becomes ``True``.
+    The class puts the terminal into cbreak mode so that key presses can be
+    read without waiting for a newline. ``poll`` should be called regularly
+    from the audio generation loop. When the user presses ``q`` the ``quit``
+    attribute becomes ``True``.
 
     Keys:
         1/2 - decrease/increase bubble density
         3/4 - decrease/increase thump interval
         5/6 - decrease/increase reverb wetness
+        7/8 - decrease/increase filter depth
         q   - request quit
     """
 
-    def __init__(self):
-        self.bubble_density = 0.5
-        self.thump_interval = 1.0
-        self.reverb_wetness = 0.2
-        self.filter_depth = 0.5
+    def __init__(
+        self,
+        bubble_density: float = 0.5,
+        thump_interval: float = 1.0,
+        reverb_wetness: float = 0.2,
+        filter_depth: float = 0.5,
+    ):
+        self.bubble_density = bubble_density
+        self.thump_interval = thump_interval
+        self.reverb_wetness = reverb_wetness
+        self.filter_depth = filter_depth
         self.quit = False
         self._fd = sys.stdin.fileno()
         self._old_settings = termios.tcgetattr(self._fd)
@@ -75,6 +81,10 @@ class Controls:
                 self.decrease_reverb_wetness()
             elif ch == "6":
                 self.increase_reverb_wetness()
+            elif ch == "7":
+                self.decrease_filter_depth()
+            elif ch == "8":
+                self.increase_filter_depth()
             elif ch.lower() == "q":
                 self.quit = True
 
@@ -84,18 +94,3 @@ class Controls:
 
 
 __all__ = ["Controls"]
-
-"""UI controls module."""
-
-from engine import Engine
-
-
-class Controls:
-    """Placeholder UI controls."""
-
-    def __init__(self, engine: Engine):
-        self.engine = engine
-
-    def render(self) -> None:
-        print("UI initialized with preset:", self.engine.settings.preset)
-
