@@ -1,9 +1,15 @@
-"""Audio effects for the generative engine."""
+"""Audio effects for the generative engine.
+
+Currently only exposes a single ``FX`` class implementing a "submerge"
+style effect.  It applies complementary low/high‑pass filtering followed by
+reverb with slowly moving parameters to create a sensation of diving under
+water.  Additional effect processors can be added here in the future.
+"""
 
 from pyo import ButHP, ButLP, Randi, Sine, Sig, WGVerb
 
 
-class SubmergeFX:
+class FX:
     """HP/LP filtering and reverb with slow modulation.
 
     Parameters
