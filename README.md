@@ -1,4 +1,23 @@
-# Sound Generative Code
+
+# Sounnd-Genrative-COde
+
+A very small generative audio experiment. Run ``main.py`` to start playback
+and tweak parameters interactively.
+
+## Usage
+
+```bash
+python main.py --duration 10          # play for 10 seconds
+python main.py --export output.wav    # record the mix to a WAV file
+```
+
+During playback the following keys are recognised:
+
+- ``1``/``2`` – adjust bubble density
+- ``3``/``4`` – adjust thump interval
+- ``5``/``6`` – adjust reverb wetness
+- ``q`` – quit early
+=======# Sound Generative Code
 
 This repository contains small building blocks for creating generative audio
 with the [pyo](https://ajaxsoundstudio.com/software/pyo/) library.
@@ -29,3 +48,4 @@ v3, c3 = build_thumps(3)
 
 mix = mix_voices(v1, v2, v3).out()
 ```
+
