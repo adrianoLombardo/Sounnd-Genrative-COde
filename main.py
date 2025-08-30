@@ -1,26 +1,3 @@
-
-from pathlib import Path
-import sys
-from PySide6.QtGui import QGuiApplication, QFontDatabase
-from PySide6.QtQml import QQmlApplicationEngine
-
-
-def main() -> int:
-    app = QGuiApplication(sys.argv)
-    font = Path(__file__).parent / "assets" / "fonts" / "Inter-Variable.ttf"
-    if font.exists():
-        QFontDatabase.addApplicationFont(str(font))
-    engine = QQmlApplicationEngine()
-    qml_file = Path(__file__).parent / "qml" / "Main.qml"
-    engine.load(str(qml_file))
-    if not engine.rootObjects():
-        return -1
-    return app.exec()
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-
 #!/usr/bin/env python3
 """Minimal generative soundscape with preset support."""
 
@@ -81,7 +58,7 @@ def generate_block(ctrl: Controls, block_size: int, sample_rate: int, state: dic
     return block
 
 
-def main() -> None:
+def main_audio() -> None:
     parser = argparse.ArgumentParser(description="Simple generative sound demo")
     parser.add_argument("--duration", type=float, default=5.0, help="Playback duration in seconds")
     parser.add_argument("--export", type=str, default=None, metavar="PATH", help="Export mixed output to WAV file")
@@ -147,5 +124,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
-
+    main_audio()
