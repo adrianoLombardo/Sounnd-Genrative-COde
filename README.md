@@ -2,7 +2,16 @@
 
 Generative audio experiments powered by the [pyo](https://ajaxsoundstudio.com/software/pyo/) synthesis library. The project contains a small command line demo and an experimental Qt/QML interface.
 
+
+## Running
+
+- Audio CLI: `python main.py [options]`
+- QML interface prototype: `python qml_app.py`
+
+## Virtual environment and `pyo` installation
+
 ## Setup
+
 
 The project is designed to run in a Python virtual environment. Each platform can set up the environment and install `pyo` with the commands below.
 
