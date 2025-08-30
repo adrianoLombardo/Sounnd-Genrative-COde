@@ -1,26 +1,38 @@
+"""Audio effects for the generative engine."""
 
-from pyo import Biquadx, Sine, Sig
+from pyo import ButHP, ButLP, Randi, Sine, Sig, WGVerb
 
 
-class FilterFX:
-    """Simple low-pass filter with depth-controlled LFO modulation."""
+class SubmergeFX:
+    """HP/LP filtering and reverb with slow modulation.
 
-    def __init__(self, source, depth=0.5, base_freq=1000):
+    Parameters
+    ----------
+    source: pyo.PyoObject
+        Incoming audio signal to process.
+    depth: float
+        Value in the range 0-1 controlling how muffled the sound is.
+    """
+
+    def __init__(self, source, depth: float = 0.5):
         self.depth = Sig(depth)
-        # LFO tied to depth modulates the cutoff frequency.
-        self.lfo = Sine(freq=0.1, mul=base_freq * self.depth, add=base_freq)
-        self.filter = Biquadx(source, freq=self.lfo, q=5, type=0)
+
+        # Base cutoff frequencies mapped from depth
+        lp_base = Sig(6000) - self.depth * 5800  # 6000 -> 200 Hz
+        hp_base = Sig(20) + self.depth * 180     # 20 -> 200 Hz
+
+        # Random slow modulation to simulate rises/immersions
+        self.lp_mod = Randi(min=0.7, max=1.3, freq=0.05)
+        self.hp_mod = Randi(min=0.7, max=1.3, freq=0.04)
+
+        low = ButLP(source, freq=lp_base * self.lp_mod)
+        self.filtered = ButHP(low, freq=hp_base * self.hp_mod)
+
+        # Reverb with slowly changing wet/dry balance
+        self.rev_mod = Sine(freq=0.03, mul=0.05, add=0.35)
+        self.reverb = WGVerb(self.filtered, feedback=0.86, cutoff=3000, bal=self.rev_mod)
 
     def out(self):
-        self.filter.out()
+        """Output the processed signal."""
+        self.reverb.out()
         return self
-
-"""Effects chain module."""
-
-
-class FX:
-    """Placeholder effects chain."""
-
-    def __init__(self) -> None:
-        self.chain = []
-

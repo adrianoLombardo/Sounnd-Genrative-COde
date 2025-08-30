@@ -35,11 +35,10 @@ Run the program with `python main.py` and the flags below:
 
 | Argument        | Description |
 |-----------------|-------------|
-| `--seed <int>`  | Seed for the pseudo‑random generators so that runs are reproducible. |
-| `--minutes <n>` | Length of the loop to play or export. Defaults to an endless loop when omitted. |
-| `--export <f>`  | Path to a WAV file. When supplied the loop is rendered to disk instead of (or in addition to) live playback. |
-| `--preset <id>` | Choose one of the built‑in sound presets. |
-| `--depth <n>`   | Structural depth of the generative algorithm; higher numbers yield more complexity. |
+| `--duration <s>` | Playback duration in seconds. |
+| `--export <f>`  | Path to a WAV file to record the mix. |
+| `--preset <id>` | Choose one of the built-in sound presets. |
+| `--depth <n>`   | Starting filter depth (0-1). |
 
 ## Runtime hotkeys
 
@@ -47,26 +46,25 @@ During interactive playback the following keys can be pressed in the terminal:
 
 | Keys | Action |
 |------|--------|
-| `1` / `2` | Decrease / increase the random seed. |
-| `3` / `4` | Cycle to the previous / next preset. |
-| `5` / `6` | Decrease / increase the generative depth. |
+| `1` / `2` | Decrease / increase bubble intensity. |
+| `3` / `4` | Decrease / increase thump interval. |
+| `5` / `6` | Decrease / increase reverb wetness. |
+| `7` / `8` | Decrease / increase filter depth. |
 | `q`       | Quit playback and exit. |
 
-*Planned:* future releases may expose depth control on `7` / `8` for even more
-responsive experimentation.
 
 ## Examples
 
 Start an interactive session using the default settings:
 
 ```bash
-python main.py
+python main.py --duration 10
 ```
 
-Export a four‑minute loop to `loop.wav` using a fixed seed and preset:
+Export a four-minute loop to `loop.wav` using a preset:
 
 ```bash
-python main.py --minutes 4 --export loop.wav --preset ambient --seed 1234
+python main.py --duration 240 --export loop.wav --preset notte_profonda
 ```
 
 Both examples assume the virtual environment is already activated.
