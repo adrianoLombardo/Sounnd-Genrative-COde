@@ -1,0 +1,101 @@
+
+import sys
+import select
+import termios
+import tty
+
+
+class Controls:
+    """Handle keyboard controls for interactive parameter tweaking.
+
+    The class puts the terminal into cbreak mode so that key presses can
+    be read without waiting for a newline. ``poll`` should be called
+    regularly from the audio generation loop. When the user presses ``q``
+    the ``quit`` attribute becomes ``True``.
+
+    Keys:
+        1/2 - decrease/increase bubble density
+        3/4 - decrease/increase thump interval
+        5/6 - decrease/increase reverb wetness
+        q   - request quit
+    """
+
+    def __init__(self):
+        self.bubble_density = 0.5
+        self.thump_interval = 1.0
+        self.reverb_wetness = 0.2
+        self.filter_depth = 0.5
+        self.quit = False
+        self._fd = sys.stdin.fileno()
+        self._old_settings = termios.tcgetattr(self._fd)
+        tty.setcbreak(self._fd)
+
+    # --- adjustment helpers -------------------------------------------------
+    def increase_bubble_density(self, step: float = 0.05) -> None:
+        self.bubble_density += step
+
+    def decrease_bubble_density(self, step: float = 0.05) -> None:
+        self.bubble_density = max(0.0, self.bubble_density - step)
+
+    def increase_thump_interval(self, step: float = 0.1) -> None:
+        self.thump_interval += step
+
+    def decrease_thump_interval(self, step: float = 0.1) -> None:
+        self.thump_interval = max(0.1, self.thump_interval - step)
+
+    def increase_reverb_wetness(self, step: float = 0.05) -> None:
+        self.reverb_wetness = min(1.0, self.reverb_wetness + step)
+
+    def decrease_reverb_wetness(self, step: float = 0.05) -> None:
+        self.reverb_wetness = max(0.0, self.reverb_wetness - step)
+
+    def increase_filter_depth(self, step: float = 0.05) -> None:
+        self.filter_depth = min(1.0, self.filter_depth + step)
+
+    def decrease_filter_depth(self, step: float = 0.05) -> None:
+        self.filter_depth = max(0.0, self.filter_depth - step)
+
+    # --- polling ------------------------------------------------------------
+    def poll(self) -> None:
+        """Poll for a single key press and update parameters."""
+        if self.quit:
+            return
+
+        if select.select([sys.stdin], [], [], 0)[0]:
+            ch = sys.stdin.read(1)
+            if ch == "1":
+                self.decrease_bubble_density()
+            elif ch == "2":
+                self.increase_bubble_density()
+            elif ch == "3":
+                self.decrease_thump_interval()
+            elif ch == "4":
+                self.increase_thump_interval()
+            elif ch == "5":
+                self.decrease_reverb_wetness()
+            elif ch == "6":
+                self.increase_reverb_wetness()
+            elif ch.lower() == "q":
+                self.quit = True
+
+    def close(self) -> None:
+        """Restore terminal configuration."""
+        termios.tcsetattr(self._fd, termios.TCSADRAIN, self._old_settings)
+
+
+__all__ = ["Controls"]
+
+"""UI controls module."""
+
+from engine import Engine
+
+
+class Controls:
+    """Placeholder UI controls."""
+
+    def __init__(self, engine: Engine):
+        self.engine = engine
+
+    def render(self) -> None:
+        print("UI initialized with preset:", self.engine.settings.preset)
+
