@@ -38,7 +38,7 @@ class Controls:
 
     # --- adjustment helpers -------------------------------------------------
     def increase_bubble_density(self, step: float = 0.05) -> None:
-        self.bubble_density += step
+        self.bubble_density = min(1.0, self.bubble_density + step)
 
     def decrease_bubble_density(self, step: float = 0.05) -> None:
         self.bubble_density = max(0.0, self.bubble_density - step)
