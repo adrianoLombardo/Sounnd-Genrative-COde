@@ -1,0 +1,5 @@
+numpy
+sounddevice
+pyo
+PySide6
+pytest
