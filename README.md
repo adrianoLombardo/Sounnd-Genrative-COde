@@ -1,4 +1,18 @@
 
+# Sound Generative Code
+
+A small demonstration script for configuring a synthetic sound engine.
+
+## Usage
+
+```
+python main.py [--preset PRESET] [--depth VALUE]
+```
+
+- `--preset` selects one of the predefined parameter sets.
+- `--depth` overrides the depth after preset/default merging.
+
+
 # Sounnd-Genrative-COde
 
 A very small generative audio experiment. Run ``main.py`` to start playback
@@ -48,4 +62,5 @@ v3, c3 = build_thumps(3)
 
 mix = mix_voices(v1, v2, v3).out()
 ```
+
 
