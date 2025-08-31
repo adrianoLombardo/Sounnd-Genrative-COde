@@ -83,7 +83,7 @@ python main.py --duration 240 --export loop.wav --preset notte_profonda
 This repository also contains an experimental Qt/QML interface inspired by the "Atoms" synthesizer mock-up. Launch the prototype with:
 
 ```bash
-python main.py
+python qml_app.py
 ```
 
 The UI exposes custom QML components located under `qml/components` such as `Knob`, `ArcSlider`, `XYPad`, and `TogglePill`. `Theme.qml` centralizes the color palette and typography. Assets like icons and the Inter variable font are stored in the `assets` directory.
