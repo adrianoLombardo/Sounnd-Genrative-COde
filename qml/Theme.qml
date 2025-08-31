@@ -1,4 +1,5 @@
 import QtQuick 2.15
+pragma Singleton
 
 QtObject {
     readonly property color bg: "#1C1D20"
