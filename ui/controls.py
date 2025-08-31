@@ -38,7 +38,13 @@ class Controls:
         self.reverb_wetness = reverb_wetness
         self.filter_depth = filter_depth
         self.quit = False
-        if _USE_TERMIOS:
+
+        # Interactive control is only available when stdin is a TTY.  In
+        # non-interactive environments (e.g. when running tests or piping
+        # input), terminal configuration should be left untouched and polling
+        # becomes a no-op.
+        self._interactive = sys.stdin.isatty()
+        if _USE_TERMIOS and self._interactive:
             self._fd = sys.stdin.fileno()
             self._old_settings = termios.tcgetattr(self._fd)
             tty.setcbreak(self._fd)
@@ -74,7 +80,7 @@ class Controls:
     # --- polling ------------------------------------------------------------
     def poll(self) -> None:
         """Poll for a single key press and update parameters."""
-        if self.quit:
+        if self.quit or not self._interactive:
             return
 
         if _USE_TERMIOS:
@@ -106,7 +112,7 @@ class Controls:
 
     def close(self) -> None:
         """Restore terminal configuration."""
-        if _USE_TERMIOS and self._fd is not None:
+        if _USE_TERMIOS and self._interactive and self._fd is not None:
             termios.tcsetattr(self._fd, termios.TCSADRAIN, self._old_settings)
 
 
