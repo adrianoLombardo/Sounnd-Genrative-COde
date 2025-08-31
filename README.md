@@ -37,7 +37,9 @@ After activation the shell prompt is prefixed with `(.venv)` and packages instal
 
 ## Command line interface
 
-Run the generative sound demo from the terminal:
+Run the generative sound demo from the terminal. On Windows, keyboard input
+is handled with a small `msvcrt` fallback so the hotkeys below work from a
+standard PowerShell or Command Prompt window:
 
 ```bash
 python main.py [--duration SECONDS] [--export FILE] [--preset PRESET] [--depth VALUE]

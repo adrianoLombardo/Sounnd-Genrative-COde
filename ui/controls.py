@@ -1,7 +1,13 @@
 import sys
 import select
-import termios
-import tty
+
+try:  # Unix-specific modules
+    import termios
+    import tty
+    _USE_TERMIOS = True
+except ImportError:  # Windows fallback
+    import msvcrt
+    _USE_TERMIOS = False
 
 
 class Controls:
@@ -32,9 +38,13 @@ class Controls:
         self.reverb_wetness = reverb_wetness
         self.filter_depth = filter_depth
         self.quit = False
-        self._fd = sys.stdin.fileno()
-        self._old_settings = termios.tcgetattr(self._fd)
-        tty.setcbreak(self._fd)
+        if _USE_TERMIOS:
+            self._fd = sys.stdin.fileno()
+            self._old_settings = termios.tcgetattr(self._fd)
+            tty.setcbreak(self._fd)
+        else:
+            self._fd = None
+            self._old_settings = None
 
     # --- adjustment helpers -------------------------------------------------
     def increase_bubble_density(self, step: float = 0.05) -> None:
@@ -67,30 +77,37 @@ class Controls:
         if self.quit:
             return
 
-        if select.select([sys.stdin], [], [], 0)[0]:
-            ch = sys.stdin.read(1)
-            if ch == "1":
-                self.decrease_bubble_density()
-            elif ch == "2":
-                self.increase_bubble_density()
-            elif ch == "3":
-                self.decrease_thump_interval()
-            elif ch == "4":
-                self.increase_thump_interval()
-            elif ch == "5":
-                self.decrease_reverb_wetness()
-            elif ch == "6":
-                self.increase_reverb_wetness()
-            elif ch == "7":
-                self.decrease_filter_depth()
-            elif ch == "8":
-                self.increase_filter_depth()
-            elif ch.lower() == "q":
-                self.quit = True
+        if _USE_TERMIOS:
+            ready = select.select([sys.stdin], [], [], 0)[0]
+            ch = sys.stdin.read(1) if ready else None
+        else:
+            ch = msvcrt.getwch() if msvcrt.kbhit() else None
+
+        if ch is None:
+            return
+        if ch == "1":
+            self.decrease_bubble_density()
+        elif ch == "2":
+            self.increase_bubble_density()
+        elif ch == "3":
+            self.decrease_thump_interval()
+        elif ch == "4":
+            self.increase_thump_interval()
+        elif ch == "5":
+            self.decrease_reverb_wetness()
+        elif ch == "6":
+            self.increase_reverb_wetness()
+        elif ch == "7":
+            self.decrease_filter_depth()
+        elif ch == "8":
+            self.increase_filter_depth()
+        elif ch.lower() == "q":
+            self.quit = True
 
     def close(self) -> None:
         """Restore terminal configuration."""
-        termios.tcsetattr(self._fd, termios.TCSADRAIN, self._old_settings)
+        if _USE_TERMIOS and self._fd is not None:
+            termios.tcsetattr(self._fd, termios.TCSADRAIN, self._old_settings)
 
 
 __all__ = ["Controls"]
