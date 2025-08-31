@@ -8,6 +8,7 @@ import time
 from typing import List
 
 import numpy as np
+from scipy.signal import lfilter
 
 try:  # Optional; playback is skipped if sounddevice is unavailable.
     import sounddevice as sd  # type: ignore
@@ -35,11 +36,10 @@ def generate_block(ctrl: Controls, block_size: int, sample_rate: int, state: dic
 
     # Simple low-pass filter controlled by ``filter_depth``
     alpha = 1.0 - ctrl.filter_depth
+    beta = 1 - alpha
     last = state.get("lp_last", 0.0)
-    for i in range(block_size):
-        last = alpha * block[i] + (1 - alpha) * last
-        block[i] = last
-    state["lp_last"] = last
+    block, _ = lfilter([alpha], [1, -beta], block, zi=[beta * last])
+    state["lp_last"] = float(block[-1])
 
     # Primitive reverb (30ms delay line)
     delay_buf: np.ndarray = state.setdefault(
