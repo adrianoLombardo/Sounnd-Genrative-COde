@@ -35,6 +35,16 @@ pip install pyo
 
 After activation the shell prompt is prefixed with `(.venv)` and packages installed with `pip` are isolated from the global Python installation.
 
+### Optional dependencies
+
+Install `wxPython` to enable the full set of pyo GUI features:
+
+```bash
+pip install wxpython
+```
+
+This optional dependency provides the GUI toolkit used by pyo's visual tools.
+
 ## Command line interface
 
 Run the generative sound demo from the terminal. On Windows, keyboard input
