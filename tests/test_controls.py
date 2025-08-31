@@ -1,7 +1,21 @@
 import sys
 import select
-import termios
-import tty
+try:
+    import termios
+    import tty
+except ImportError:
+    # Provide lightweight fallbacks so tests can run on Windows where
+    # the Unix-only `termios`/`tty` modules are unavailable. Tests will
+    # monkeypatch attributes on these objects as needed.
+    import types
+
+    termios = types.SimpleNamespace()
+    tty = types.SimpleNamespace()
+    # minimal stubs so tests can monkeypatch/replace these attributes
+    termios.tcgetattr = lambda fd: []
+    termios.tcsetattr = lambda fd, flag, settings: None
+    termios.TCSADRAIN = 0
+    tty.setcbreak = lambda fd: None
 from pathlib import Path
 
 import pytest
@@ -13,6 +27,11 @@ import importlib.util
 controls_path = Path(__file__).resolve().parents[1] / "ui" / "controls.py"
 spec = importlib.util.spec_from_file_location("controls", controls_path)
 controls_module = importlib.util.module_from_spec(spec)
+import sys as _sys
+# If running on Windows, ensure the fake termios/tty objects are available
+# to the import system so `controls.py` picks the termios code path during tests.
+_sys.modules.setdefault("termios", termios)
+_sys.modules.setdefault("tty", tty)
 spec.loader.exec_module(controls_module)
 Controls = controls_module.Controls
 
@@ -25,8 +44,10 @@ class DummyStdin:
         return 0
 
     def read(self, n):
+        # Return a single-character string or empty string when no data.
         if self.data:
-            return self.data.pop(0)
+            ch = self.data.pop(0)
+            return ch if isinstance(ch, str) else str(ch)
         return ""
 
     def isatty(self):
