@@ -29,6 +29,9 @@ class DummyStdin:
             return self.data.pop(0)
         return ""
 
+    def isatty(self):
+        return True
+
 
 def make_controls(monkeypatch, data=""):
     dummy = DummyStdin(data)
@@ -77,3 +80,25 @@ def test_poll_quit(monkeypatch):
     ctrl.poll()
     assert ctrl.quit is True
     ctrl.close()
+
+
+def test_init_non_interactive(monkeypatch):
+    """Controls should safely initialize when stdin is not a TTY."""
+
+    class Boom(Exception):
+        pass
+
+    def boom(*args, **kwargs):  # pragma: no cover - should never be called
+        raise Boom
+
+    dummy = DummyStdin()
+    dummy.isatty = lambda: False
+    monkeypatch.setattr(sys, "stdin", dummy)
+    monkeypatch.setattr(termios, "tcgetattr", boom)
+    monkeypatch.setattr(tty, "setcbreak", boom)
+    monkeypatch.setattr(select, "select", boom)
+
+    ctrl = Controls()
+    ctrl.poll()  # poll should be a no-op and not raise Boom
+    ctrl.close()  # close should also be a no-op
+    assert ctrl.quit is False
