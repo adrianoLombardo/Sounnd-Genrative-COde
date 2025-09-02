@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
-import "../Theme.qml" as Theme
+import "../Theme.js" as Theme
 
 Item {
     id: root

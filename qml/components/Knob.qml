@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
-import "../Theme.qml" as Theme
+import "../Theme.js" as Theme
 
 Item {
     id: root
@@ -16,12 +16,12 @@ Item {
         id: circle
         anchors.fill: parent
         radius: width / 2
-        color: Theme.panel
-        border.color: Theme.border
+    color: Theme.panel
+    border.color: Theme.border
         Text {
             anchors.centerIn: parent
             text: Math.round(root.value)
-            font: Theme.defaultFont
+            font: Theme.defaultFont()
             color: Theme.text
         }
     }

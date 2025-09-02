@@ -1,16 +1,19 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
-import "Theme.qml" as Theme
+import "Theme.js" as Theme
 import "components"
 
-Rectangle {
+ApplicationWindow {
+    id: window
     width: 1280
     height: 900
+    visible: true
+    title: "Physical Modeling Synth"
     color: Theme.bg
 
     Column {
-        anchors.fill: parent
+    anchors.fill: parent
         anchors.margins: 20
         spacing: 20
 
